@@ -55,6 +55,12 @@
     },
     { type: "header", label: "Hệ thống" },
     {
+      id: "topics",
+      hash: "#/topics",
+      label: "Topic & Wildcard",
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v10M12 12H5v5M12 12h7v5"/></svg>'
+    },
+    {
       id: "log",
       hash: "#/log",
       label: "Message log",
@@ -139,7 +145,7 @@
     }
   }
 
-  const VALID_PAGES = ["home", "devices", "rules", "alerts", "history", "log"];
+  const VALID_PAGES = ["home", "devices", "rules", "alerts", "history", "topics", "log"];
 
   /** Đánh dấu mục menu đang chọn (chỉ đổi những mục thật sự thay đổi). */
   function setActiveNav(targetPageId) {
@@ -200,6 +206,7 @@
       rules: "Luật tự động",
       alerts: "Thông báo",
       history: "Lịch sử",
+      topics: "Topic & Wildcard",
       log: "Message log"
     };
     const crumbEl = $("pageCrumb");
@@ -221,6 +228,11 @@
 
     if (targetPageId === "alerts") {
       resetAlertCount();
+    }
+
+    // Trang Topic & Wildcard: dựng lại cây topic, tạo các subscriber minh họa (js/topics.js)
+    if (targetPageId === "topics") {
+      window.dispatchEvent(new CustomEvent("sh:topics-show"));
     }
 
     // Trang Lịch sử nằm trong cùng khung: mỗi lần mở thì báo cho history.js nạp lại dữ liệu từ API

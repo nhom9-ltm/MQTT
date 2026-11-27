@@ -199,7 +199,8 @@ mà nó không hiểu.
 
 | Tính năng | Thể hiện ở đâu | Cách thấy trên hệ thống |
 |---|---|---|
-| **Topic phân cấp & wildcard** | `home/<phòng>/<id>/<loại>`, subscribe `+` | Chạy `backend/run_simulator.py --rooms living` trước, sau đó chạy thêm các phòng khác: phòng mới tự xuất hiện |
+| **Topic phân cấp & wildcard** | `home/<phòng>/<id>/<loại>`, subscribe `+` | Chạy `backend/run_simulator.py --rooms living` trước, sau đó chạy thêm các phòng khác: phòng mới tự xuất hiện. Trang **Topic & Wildcard** (`#/topics`): cây topic, gõ filter `+` / `#` để tô các topic khớp |
+| **Publish/subscribe so với client–server** | trang **Topic & Wildcard** (`js/topics.js`) | Một publisher và 3 subscriber có filter riêng (với broker thật là 3 kết nối MQTT riêng): bấm Publish để thấy broker chỉ chuyển tin cho subscriber khớp topic |
 | **Retained message** | `status`, `state`, chế độ nhà | F5 dashboard thì trạng thái hiện ngay; cột *Retain* ✓ trong log |
 | **Last Will (LWT)** | thiết bị ảo, ESP32, automation, dashboard | Bấm **Mất điện**: sau ≤ 15 giây thẻ chuyển *Offline · LWT* |
 | **LWT dùng chung cho nhiều thiết bị** | ESP32 đặt LWT trên `esp32-01/status`; thiết bị con khai `"node"` | Rút điện ESP32: cả 6 thẻ Lab chuyển *Bo mạch offline* |
