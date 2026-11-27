@@ -17,6 +17,7 @@ html[data-route="rules"] #page-rules,
 html[data-route="alerts"] #page-alerts,
 html[data-route="history"] #page-history,
 html[data-route="topics"] #page-topics,
+html[data-route="packets"] #page-packets,
 html[data-route="log"] #page-log { display: grid; gap: 20px; }
 
 /* Tắt viền nháy trên thẻ thiết bị mỗi khi có "state" mới (app.js vẫn thêm lớp .flash như cũ).

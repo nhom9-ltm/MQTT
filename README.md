@@ -204,9 +204,9 @@ mà nó không hiểu.
 | **Retained message** | `status`, `state`, chế độ nhà | F5 dashboard thì trạng thái hiện ngay; cột *Retain* ✓ trong log |
 | **Last Will (LWT)** | thiết bị ảo, ESP32, automation, dashboard | Bấm **Mất điện**: sau ≤ 15 giây thẻ chuyển *Offline · LWT* |
 | **LWT dùng chung cho nhiều thiết bị** | ESP32 đặt LWT trên `esp32-01/status`; thiết bị con khai `"node"` | Rút điện ESP32: cả 6 thẻ Lab chuyển *Bo mạch offline* |
-| **Keep-alive** | `--keepalive 10` | `kill -9` tiến trình: LWT đến sau khoảng 1,5 × keep-alive |
+| **Keep-alive** | `--keepalive 10` | `kill -9` tiến trình: LWT đến sau khoảng 1,5 × keep-alive. Trang **Gói tin & QoS**: thấy PINGREQ/PINGRESP định kỳ; nút *Mất điện* ngừng gửi gói, nút *Ngắt đúng cách* gửi DISCONNECT (không có LWT) |
 | **Ngắt kết nối có kiểm soát** | Ctrl+C gửi `offline (graceful)` + DISCONNECT | Badge *Offline* (không có LWT) |
-| **QoS 0 / 1 / 2** | `--qos` khi publish state; lệnh luôn QoS 1 | Cột *QoS* trong Message log |
+| **QoS 0 / 1 / 2** | `--qos` khi publish state; lệnh luôn QoS 1 | Cột *QoS* trong Message log. Trang **Gói tin & QoS** (`#/packets`): publish QoS 0/1/2 và xem từng gói PUBACK, PUBREC/PUBREL/PUBCOMP trên sơ đồ tuần tự |
 | **Persistent session** | logger: `clean_session=False`, client id cố định | Tắt logger 30 giây rồi bật lại: `session_present=True` và các dòng `↺ nhận bù` |
 | **Tách rời publisher / subscriber** | automation chỉ là một client như bao client khác | Tắt automation: thiết bị và dashboard vẫn chạy, chỉ mất luật tự động |
 | **$SYS** | `sys_interval 5` | Ô KPI *Client trên broker* |
