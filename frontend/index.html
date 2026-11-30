@@ -14,12 +14,14 @@
   <link rel="stylesheet" href="css/history.css?v=23">
   <link rel="stylesheet" href="css/auth.css?v=22">
   <link rel="stylesheet" href="css/security.css?v=23">
+  <link rel="stylesheet" href="css/topics.css?v=1">
+  <link rel="stylesheet" href="css/packets.css?v=1">
   <script>
     /* Chọn sẵn trang theo #hash TRƯỚC lần vẽ đầu tiên, để không nháy trang chủ rồi mới nhảy sang trang khác.
        nav.js sẽ gỡ thuộc tính này khi router đã sẵn sàng. */
     (function () {
       var r = location.hash.replace(/^#\/?/, "").split("/")[0] || "home";
-      var ok = { home: 1, devices: 1, rules: 1, alerts: 1, history: 1, log: 1 };
+      var ok = { home: 1, devices: 1, rules: 1, alerts: 1, history: 1, topics: 1, packets: 1, log: 1 };
       document.documentElement.setAttribute("data-route", ok[r] ? r : "home");
     })();
   </script>
@@ -32,7 +34,7 @@
   <!-- Sidebar điều hướng bên trái (Prompt 01, 02) -->
   <aside id="sidebar"></aside>
   <!-- nav.js đặt NGAY SAU sidebar để dựng menu trước lần vẽ đầu tiên (không bị trống rồi mới hiện) -->
-  <script src="js/nav.js?v=22"></script>
+  <script src="js/nav.js?v=24"></script>
 
   <!-- Lớp phủ mờ đóng menu trên mobile -->
   <div class="drawer-scrim" id="drawerScrim"></div>
@@ -309,6 +311,107 @@
       </section>
 
       <!-- TRANG 6: MESSAGE LOG (Prompt 07) -->
+      <!-- TRANG: TOPIC & WILDCARD — minh họa publish/subscribe, topic phân cấp, wildcard + và # (js/topics.js) -->
+      <section class="page" id="page-topics">
+        <div class="panel">
+          <div class="panel-head"><h3>Publish / Subscribe qua broker</h3><span class="hint" id="tpMode"></span></div>
+          <div class="tp-compare">
+            <div class="tp-box">
+              <h4>Client–server (HTTP, ví dụ REST API cổng 8011)</h4>
+              <p>Client gửi request tới <b>đúng một địa chỉ server</b>, server chỉ trả lời client đó. Muốn biết trạng thái mới
+                phải hỏi lại. Thêm một màn hình cần dữ liệu thì màn hình đó phải tự gọi server.</p>
+            </div>
+            <div class="tp-box hl">
+              <h4>Publish / subscribe (MQTT qua broker)</h4>
+              <p>Publisher chỉ gửi lên một <b>topic</b>, không biết ai nhận. Broker so topic với filter của từng subscriber rồi
+                <b>đẩy ngay</b> cho mọi subscriber khớp. Thêm subscriber mới không phải sửa publisher.</p>
+            </div>
+          </div>
+          <div class="tp-lab">
+            <form class="tp-pub" id="tpPubForm" autocomplete="off">
+              <h4>Publisher</h4>
+              <label>Topic<input id="tpPubTopic" value="home/living/light/set" spellcheck="false"></label>
+              <label>Payload<input id="tpPubPayload" value='{"on":true}' spellcheck="false"></label>
+              <div class="tp-chips" id="tpPubChips"></div>
+              <button class="btn primary" type="submit">Publish</button>
+              <p class="tp-result" id="tpPubResult">Chọn topic rồi bấm Publish: xem subscriber nào nhận được.</p>
+            </form>
+            <div class="tp-arrow" aria-hidden="true"><span>Broker</span><small>so khớp topic<br>với từng filter</small></div>
+            <div class="tp-subs" id="tpSubs"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Cây topic &amp; thử wildcard</h3><span class="hint">topic phân cấp bằng dấu /</span></div>
+          <div class="tp-filter">
+            <label for="tpFilter" class="hint">Topic filter</label>
+            <input id="tpFilter" spellcheck="false" placeholder="vd home/+/light/state">
+            <span class="tp-filter-msg" id="tpFilterMsg"></span>
+          </div>
+          <div class="tp-chips" id="tpPresets"></div>
+          <p class="tp-desc" id="tpPresetDesc"></p>
+          <ul class="tp-rules">
+            <li><code>+</code> thay <b>đúng một tầng</b>: <code>home/+/light/state</code> khớp <code>home/living/light/state</code>, không khớp <code>home/living/light</code></li>
+            <li><code>#</code> thay <b>mọi tầng còn lại</b> (kể cả không tầng nào), chỉ được đứng cuối: <code>home/#</code> khớp cả <code>home</code></li>
+            <li>Topic bắt đầu bằng <code>$</code> (vd <code>$SYS/…</code>) không khớp filter có <code>+</code> hoặc <code>#</code> ở tầng đầu</li>
+          </ul>
+          <div class="tp-tree" id="tpTree"></div>
+        </div>
+      </section>
+
+      <!-- TRANG: GÓI TIN & QOS — sơ đồ tuần tự các gói MQTT của một client thử nghiệm (js/packets.js) -->
+      <section class="page" id="page-packets">
+        <div class="panel">
+          <div class="panel-head"><h3>Client thử nghiệm</h3><span class="hint" id="pkMode">Gửi / nhận gói MQTT và xem từng gói trên sơ đồ bên dưới</span></div>
+          <div class="pk-ctrl">
+            <div class="pk-group">
+              <label class="hint" for="pkKeepalive">Keep-alive (giây)</label>
+              <input id="pkKeepalive" type="number" min="2" max="60" value="5">
+              <span class="hint" id="pkKaHint">→ broker cắt sau 7.5 s im lặng</span>
+              <button class="btn primary" id="pkConnect" type="button">Kết nối</button>
+              <button class="btn" id="pkEnd" type="button" title="Gửi DISCONNECT rồi đóng kết nối">Ngắt đúng cách</button>
+              <button class="btn danger" id="pkFreeze" type="button" title="Ngừng gửi mọi gói (kể cả PINGREQ) nhưng không đóng TCP">Mất điện</button>
+              <span class="pill" id="pkState"><i></i><span>Chưa kết nối</span></span>
+            </div>
+            <p class="pk-will" id="pkWill">Last Will của client này: <code id="pkWillTopic"></code> — một subscriber khác đang theo dõi topic đó.</p>
+            <form class="pk-group" id="pkSubForm" autocomplete="off">
+              <span class="pk-lbl">SUBSCRIBE</span>
+              <input id="pkSubFilter" spellcheck="false" aria-label="Topic filter">
+              <select id="pkSubQos" aria-label="QoS khi subscribe"><option value="0">QoS 0</option><option value="1">QoS 1</option><option value="2" selected>QoS 2</option></select>
+              <button class="btn" id="pkSubBtn" type="submit">Subscribe</button>
+              <span class="hint">QoS nhận về = min(QoS publish, QoS subscribe)</span>
+            </form>
+            <form class="pk-group" id="pkPubForm" autocomplete="off">
+              <span class="pk-lbl">PUBLISH</span>
+              <input id="pkPubTopic" spellcheck="false" aria-label="Topic">
+              <input id="pkPubPayload" value="xin chào" spellcheck="false" aria-label="Payload" class="short">
+              <span class="seg pk-qos" role="radiogroup" aria-label="QoS">
+                <label><input type="radio" name="pkQos" value="0">QoS 0</label>
+                <label><input type="radio" name="pkQos" value="1">QoS 1</label>
+                <label><input type="radio" name="pkQos" value="2" checked>QoS 2</label>
+              </span>
+              <label class="chk"><input type="checkbox" id="pkRetain"> Retain</label>
+              <button class="btn primary" id="pkPubBtn" type="submit">Publish</button>
+              <button class="btn ghost sm" id="pkClearRetain" type="button">Xóa retained</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Sơ đồ gói tin</h3>
+            <div class="pk-legend">
+              <span><b>QoS 0</b> PUBLISH</span>
+              <span><b>QoS 1</b> PUBLISH → PUBACK</span>
+              <span><b>QoS 2</b> PUBLISH → PUBREC → PUBREL → PUBCOMP</span>
+              <button class="btn ghost sm" id="pkClear" type="button">Xóa</button>
+            </div>
+          </div>
+          <div class="pk-lanes" aria-hidden="true"><span></span><b>Client (trình duyệt)</b><b>Broker</b><span></span></div>
+          <div class="pk-seq" id="pkSeq"></div>
+        </div>
+      </section>
+
       <section class="page" id="page-log">
         <div class="panel">
           <div class="panel-head">
@@ -360,9 +463,11 @@
 <script src="js/auth.js?v=22"></script>
 <script src="mock/demo.js?v=24"></script>
 <script src="js/security.js?v=23"></script>
-<script src="js/app.js?v=24"></script>
+<script src="js/topics.js?v=1"></script>
+<script src="js/packets.js?v=1"></script>
+<script src="js/app.js?v=25"></script>
 <script src="js/history.js?v=24"></script>
 <script src="js/device-connect.js?v=22"></script>
-<script src="js/nav.js?v=22"></script>
+<script src="js/nav.js?v=24"></script>
 </body>
 </html>

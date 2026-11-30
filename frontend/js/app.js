@@ -180,6 +180,8 @@
   //  XỬ LÝ MESSAGE
   // =========================================================
   function handleMessage(topic, text, meta = {}) {
+    // Trang "Topic & Wildcard" (js/topics.js) dựng cây topic từ mọi message dashboard nhận được
+    window.dispatchEvent(new CustomEvent("sh:mqtt", { detail: { topic, text, meta } }));
     if (!meta.silent) {
       state.rxTimes.push(Date.now());
       // Không hiện mã PIN tắt an ninh trong Message log (lệnh home/_auto/security/set)
@@ -915,6 +917,14 @@
     engineOnline: () => engineOnline(),
     // js/device-connect.js gọi sau khi kết nối thành công để thẻ thiết bị mới hiện ngay
     refreshMyDevices: () => loadMyDevices(),
+    // js/topics.js: đang dùng broker thật hay giả lập, địa chỉ broker, và publish nguyên văn lên topic bất kỳ
+    mode: () => (state.demo ? "demo" : state.client && state.client.connected ? "broker" : "off"),
+    brokerUrl: () => el.url.value.trim(),
+    publishRaw: (topic, text) => {
+      if (state.demo) { state.demo.publish(topic, text); return true; }
+      if (state.client && state.client.connected) { state.client.publish(topic, text, { qos: 1, retain: false }); return true; }
+      return false;
+    },
   };
 
   resetAll();
